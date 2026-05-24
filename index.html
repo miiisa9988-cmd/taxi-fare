@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>派車車資計算</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:20px;
+    font-family:Arial;
+    background:#f5f1eb;
+}
+
+.card{
+    max-width:500px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    color:#5f5248;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    margin-bottom:15px;
+    border-radius:12px;
+    border:1px solid #ddd;
+    font-size:16px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#5f5248;
+    color:white;
+    font-size:16px;
+}
+
+.result{
+    margin-top:20px;
+    background:#faf7f3;
+    padding:15px;
+    border-radius:12px;
+    line-height:2;
+    font-size:18px;
+}
+
+.copy-btn{
+    margin-top:15px;
+    background:#8b735f;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>派車車資計算</h1>
+
+<input
+id="origin"
+placeholder="上車地點">
+
+<input
+id="destination"
+placeholder="下車地點">
+
+<button onclick="calculateFare()">
+計算車資
+</button>
+
+<div class="result" id="result">
+請輸入地點
+</div>
+
+<button
+class="copy-btn"
+onclick="copyResult()">
+一鍵複製
+</button>
+
+</div>
+
+<script>
+
+let directionsService;
+let copyText = '';
+
+function initMap(){
+
+    directionsService =
+        new google.maps.DirectionsService();
+}
+
+function calculateFare(){
+
+    const origin =
+        document.getElementById('origin').value;
+
+    const destination =
+        document.getElementById('destination').value;
+
+    if(!origin || !destination){
+
+        alert('請輸入地點');
+        return;
+    }
+
+    directionsService.route({
+
+        origin: origin,
+        destination: destination,
+        travelMode: google.maps.TravelMode.DRIVING
+
+    }, function(result, status){
+
+        if(status !== 'OK'){
+
+            alert('找不到路線');
+            return;
+        }
+
+        const route =
+            result.routes[0].legs[0];
+
+        const km =
+            route.distance.value / 1000;
+
+        const min =
+            route.duration.value / 60;
+
+        let fare =
+            50 +
+            (km * 20) +
+            (min * 2);
+
+        fare = Math.max(100, Math.round(fare));
+
+        copyText =
+`${origin} → ${destination}
+
+🚕 ${km.toFixed(1)} km
+🕒 ${Math.round(min)} 分鐘
+💰 ${fare} 元`;
+
+        document.getElementById('result').innerHTML =
+`
+🚕 距離：${km.toFixed(1)} km<br>
+🕒 時間：${Math.round(min)} 分鐘<br>
+💰 車資：${fare} 元
+`;
+    });
+}
+
+function copyResult(){
+
+    navigator.clipboard.writeText(copyText);
+
+    alert('已複製');
+}
+
+</script>
+
+<!-- 
+AIzaSyBZ3cfG1QWKfvOij1i7puIWNsjnXXxBibE-->
+<script async defer
+src="https://maps.googleapis.com/maps/api/js?key=
+AIzaSyBZ3cfG1QWKfvOij1i7puIWNsjnXXxBibE&callback=initMap">
+</script>
+
+</body>
+</html>
